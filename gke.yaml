@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: orders-api, namespace: orders}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: orders-api}}
+  template:
+    metadata: {labels: {app: orders-api}}
+    spec:
+      containers:
+      - name: api
+        image: us-central1-docker.pkg.dev/<project-id>/orders-repo/orders-api:v1
+        ports: [{containerPort: 8000}]
+        resources:
+          requests: {cpu: 250m, memory: 512Mi}
+        readinessProbe:
+          httpGet: {path: /ready, port: 8000}
+        livenessProbe:
+          httpGet: {path: /health, port: 8000}
+          initialDelaySeconds: 10
